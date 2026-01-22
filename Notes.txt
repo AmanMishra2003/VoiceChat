@@ -1,0 +1,16 @@
+peerRef--> 
+this store RTCPeerConnecton instance
+Role of this instance is 
+    1. establishing connection
+    2. sending mic audio
+    3. receive other audio
+    4. ICE candidate
+
+why user useRef for peerRef not state 
+    because WebRTC objects are mutable 
+    we don't re-rendering again and again
+
+const streamRef = useRef(null)
+contain mic audio stream
+
+
