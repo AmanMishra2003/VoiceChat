@@ -1,28 +1,26 @@
-const express = require('express');
+const express = require("express");
+const http = require("http");
+const { Server } = require("socket.io");
+const cors = require("cors");
+
 const app = express();
-const {Server} = require('socket.io');
-const {createServer} = require('http');
-const cors = require('cors');
-app.use(express.json());
+app.use(cors());
 
-app.use(cors({
-    origin:"*"
-}));
+const server = http.createServer(app);
 
-const server = createServer(app);
-const io = new Server(server,{
-    cors:{
-        origin:"*"
-    }
-})
-
+const io = new Server(server, {
+  cors: {
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST"]
+  }
+});
 
 io.on("connection", (socket) => {
-  console.log("User connected:", socket.id);
+  console.log("Connected:", socket.id);
 
   socket.on("join-room", (roomId) => {
     socket.join(roomId);
-    console.log(`User joined room ${roomId}`);
+    console.log(`${socket.id} joined room ${roomId}`);
   });
 
   socket.on("offer", ({ roomId, offer }) => {
@@ -34,15 +32,14 @@ io.on("connection", (socket) => {
   });
 
   socket.on("ice-candidate", ({ roomId, candidate }) => {
-    socket.to(roomId).emit("ice-candidate", candidate);
+    socket.to(roomId).emit("ice-candidate", { candidate });
   });
 
   socket.on("disconnect", () => {
-    console.log("User disconnected:", socket.id);
+    console.log("Disconnected:", socket.id);
   });
 });
 
 server.listen(3000, () => {
-    console.log('Server is running on port 3000');
+  console.log("🚀 Server running on http://localhost:3000");
 });
-
